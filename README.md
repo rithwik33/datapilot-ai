@@ -1,2 +1,96 @@
-# -datapilot-ai
-A multi-agent AI data science platform for automated data profiling, cleaning, exploratory analysis, machine learning, explainability and business intelligence.
+# DataPilot AI — Multi-Agent AI Data Scientist
+
+> **Current Status:** Phase 0B (Planning & Architecture Complete). Application code has **not** been implemented yet; all platform features below are **planned**.
+
+DataPilot AI is an open-source, multi-agent AI data science platform designed for **human-supervised, reproducible, and verifiable** tabular data analysis. Users upload CSV or Excel datasets, describe their analytical goal in plain English, and collaborate with specialized AI agents backed by deterministic Python and machine learning engines.
+
+---
+
+## Problem Statement
+
+Modern data science workflows require juggling data validation, cleaning, exploratory analysis, leak-free ML pipelines, explainability, and executive reporting. Purely manual workflows are slow, while naive "chat-with-your-CSV" LLM tools often:
+- **Hallucinate statistics** by asking LLMs to do math instead of running deterministic code.
+- **Leak sensitive data** by sending entire raw datasets to external LLM APIs.
+- **Cause data leakage** or overwrite original datasets without version control or human review.
+
+---
+
+## Proposed Solution
+
+DataPilot AI separates **reasoning** from **computation**:
+- **AI Agents (LangGraph)** interpret user goals, propose cleaning plans, select analyses, diagnose model quality, and write grounded business insights using **only redacted schemas and summary statistics**.
+- **Deterministic Python & ML Engines** (`pandas`, `scikit-learn`, `xgboost`, `shap`) execute every calculation, transformation, and model evaluation reproducibly.
+- **Human-in-the-Loop (HITL)** checkpoints require user approval before any cleaning transformation is applied, while preserving the original raw dataset immutably.
+
+---
+
+## Planned Features
+
+- **Safe Dataset Management:** CSV/Excel upload, validation, immutable raw storage, and versioned Parquet snapshots.
+- **Deterministic Data Profiling:** Schema inference, missingness, duplicates, skewness, and outlier detection.
+- **Human-Supervised Cleaning:** Allowlisted transformations proposed by the Data Quality Agent with approve/reject/modify controls.
+- **Exploratory Data Analysis (EDA):** Automated correlations, group aggregations, and interactive Plotly charts.
+- **Leak-Free ML Pipelines:** Binary/multiclass classification and regression using `Pipeline` + `ColumnTransformer`, `Dummy*` baselines, Logistic/Linear Regression, Decision Trees, Random Forests, and XGBoost.
+- **Explainability & Tracking:** SHAP global/local explanations and MLflow experiment tracking.
+- **Grounded BI Reporting:** Executive reports (Markdown/HTML/JSON) where every numeric claim maps to a verified metric.
+- **Free & Local-First AI:** Configurable Gemini free-tier (`google-genai`), optional local Ollama, and deterministic `MockLLMClient` for offline testing.
+
+---
+
+## Planned Architecture
+
+```mermaid
+flowchart LR
+    UI["React + TypeScript + Plotly (Planned)"] -->|REST API| API["FastAPI Modular Monolith (Planned)"]
+    API --> ORCH["LangGraph 8-Agent Orchestrator"]
+    ORCH -->|Redacted Metadata Only| LLM["Gemini Free-Tier / Local Ollama"]
+    ORCH --> DET["Deterministic Python & ML Engine"]
+    API --> DB[("PostgreSQL Metadata")]
+    API --> FS[("Artifact Storage: Raw, Versions, Models, Reports")]
+```
+
+---
+
+## Technology Stack (Planned)
+
+- **Backend:** Python 3.11, FastAPI, SQLAlchemy, Alembic, PostgreSQL, Pydantic
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, Plotly
+- **AI / Agents:** LangGraph, Google Gen AI SDK (`google-genai`), optional Ollama, structured outputs & tool calling
+- **ML & Explainability:** Pandas, NumPy, Scikit-learn, XGBoost, SHAP, MLflow
+- **Infrastructure & Testing:** Celery & Redis (Phase 11+), Docker, GitHub Actions, Pytest, Vitest
+
+---
+
+## Development Roadmap
+
+| Phase | Focus | Status |
+| :--- | :--- | :--- |
+| 0 / 0B | Planning, Architecture & Learning Foundations | **In Progress (Docs Complete)** |
+| 1 | Frontend, Backend & Database Foundation | Planned |
+| 2 | Dataset Upload & Management | Planned |
+| 3 | Statistical Data Profiling | Planned |
+| 4 | LangGraph & AI Agent Foundation | Planned |
+| 5 | Data Cleaning & Human Approval (HITL) | Planned |
+| 6 | Exploratory Data Analysis | Planned |
+| 7 | Machine Learning Model Training | Planned |
+| 8 | Model Evaluation & Explainability | Planned |
+| 9 | Complete Multi-Agent Orchestration | Planned |
+| 10 | Business Insights & Report Generation | Planned |
+| 11 | Background Processing & Persistence | Planned |
+| 12 | AI Evaluation & Benchmarking | Planned |
+| 13 | Deployment & CI/CD | Planned |
+
+---
+
+## Documentation
+
+- [AGENTS.md](AGENTS.md) — Permanent engineering, security, and mentorship rules
+- [Project Plan](docs/PROJECT_PLAN.md) — Full 14-phase roadmap
+- [System Architecture](docs/ARCHITECTURE.md) — Modular monolith, workflows, and 12-entity ER diagram
+- [Agent Design](docs/AGENT_DESIGN.md) — 8-agent specs, LangGraph state, and churn walkthrough
+- [Development Rules](docs/DEVELOPMENT_RULES.md) — Security, privacy, Git, and coding standards
+- [ML Methodology](docs/ML_METHODOLOGY.md) — Leak-free pipelines, splits, metrics, and SHAP
+- [API Specification](docs/API_SPECIFICATION.md) — Planned REST endpoints and schemas
+- [Testing Strategy](docs/TESTING_STRATEGY.md) — Unit, integration, leakage, and mock LLM tests
+- [Evaluation Plan](docs/EVALUATION_PLAN.md) — Deterministic vs. Single-Agent vs. Multi-Agent benchmarks
+- [Phase 0 Learning Notes](docs/learning/PHASE_00.md) — Beginner-friendly concepts and interview prep
