@@ -1,6 +1,6 @@
 # DataPilot AI — Multi-Agent AI Data Scientist
 
-> **Current Status:** Phase 1 (Core Application Foundation) Complete & Verified — FastAPI backend (port `8001`), PostgreSQL 18 (`datapilot_ai` & `datapilot_ai_test`), Alembic baseline (`0001_initial_baseline`), health probes (`healthy`/`connected`/`200 OK`), and React + TypeScript + Tailwind workspace shell (port `5174`) are implemented and verified. Phases 2–13 remain **planned**.
+> **Current Status:** Phase 2 (Dataset Upload and Management) Complete & Verified — FastAPI backend (`8001`), PostgreSQL 18 (`datasets` & `dataset_versions` migrated to `0002_datasets_and_versions`), immutable raw storage, CSV/XLSX validation, Dataset Manager & Preview UI (`5174`), and Dashboard stats are implemented and verified. Phases 3–13 remain **planned**.
 
 DataPilot AI is an open-source, multi-agent AI data science platform designed for **human-supervised, reproducible, and verifiable** tabular data analysis. Users upload CSV or Excel datasets, describe their analytical goal in plain English, and collaborate with specialized AI agents backed by deterministic Python and machine learning engines.
 
@@ -101,7 +101,7 @@ flowchart LR
 ## Local Development Setup (Windows PowerShell)
 
 ### Prerequisites
-- Python 3.11+ (verified with Python 3.13.12)
+- Python 3.11+ syntax (verified on **Python 3.13.12**; Python 3.11 runtime not tested locally)
 - Node.js 20+ & npm (verified with Node v24.4.1 / npm 11.4.2)
 - PostgreSQL 16+ (PostgreSQL 18 detected locally)
 - Git

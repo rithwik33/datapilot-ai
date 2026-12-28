@@ -21,6 +21,7 @@ htmlcov/
 # Node / Frontend
 node_modules/
 frontend/dist/
+frontend/.vite/
 frontend/coverage/
 *.tsbuildinfo
 

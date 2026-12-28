@@ -3,14 +3,18 @@ import {
   AlertTriangle,
   CheckCircle2,
   Database,
+  HardDrive,
   RefreshCw,
   Server,
   UploadCloud,
   XCircle,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { StatusBadge } from '../components/StatusBadge';
 import { useSystemHealth } from '../hooks/useSystemHealth';
-import { getApiBaseUrl } from '../services/apiClient';
+import { formatBytes, getApiBaseUrl, listDatasets } from '../services/apiClient';
+import type { DatasetSummary } from '../types/dataset';
 
 function formatTimestamp(iso: string): string {
   try {
@@ -22,6 +26,29 @@ function formatTimestamp(iso: string): string {
 
 export function DashboardPage() {
   const { snapshot, loading, refresh } = useSystemHealth();
+  const [totalDatasets, setTotalDatasets] = useState<number | null>(null);
+  const [totalStorageBytes, setTotalStorageBytes] = useState<number | null>(null);
+  const [recentDatasets, setRecentDatasets] = useState<DatasetSummary[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listDatasets({ limit: 5, offset: 0 }, controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) {
+          setTotalDatasets(res.total);
+          setTotalStorageBytes(res.total_storage_bytes);
+          setRecentDatasets(res.items);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setTotalDatasets(null);
+          setTotalStorageBytes(null);
+          setRecentDatasets([]);
+        }
+      });
+    return () => controller.abort();
+  }, [snapshot?.checkedAt]);
 
   const backendOk = snapshot?.backendConnected ?? false;
   const dbOk = snapshot?.database === 'connected';
@@ -36,19 +63,28 @@ export function DashboardPage() {
               Welcome to DataPilot AI
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Phase 1 Core Foundation — Monitor backend API and PostgreSQL readiness before
-              dataset ingestion and multi-agent workflows are enabled.
+              Phase 2 Dataset Management — Upload CSV or Excel datasets, inspect previews, and
+              monitor live backend and PostgreSQL health.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            <span>{loading ? 'Checking...' : 'Refresh Status'}</span>
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/datasets"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+            >
+              <UploadCloud className="h-4 w-4" />
+              <span>Upload Dataset</span>
+            </Link>
+            <button
+              type="button"
+              onClick={refresh}
+              disabled={loading}
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              <span>{loading ? 'Checking...' : 'Refresh Status'}</span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -156,6 +192,82 @@ export function DashboardPage() {
         </div>
       </section>
 
+      {/* Real Dataset Summary Stats */}
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              Total Datasets
+            </span>
+            <Database className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+          </div>
+          <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
+            {totalDatasets ?? '—'}
+          </p>
+          <Link
+            to="/datasets"
+            className="mt-2 inline-block text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+          >
+            View All Datasets →
+          </Link>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              Total Uploaded Storage
+            </span>
+            <HardDrive className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+          </div>
+          <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
+            {totalStorageBytes !== null ? formatBytes(totalStorageBytes) : '—'}
+          </p>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            Immutable raw storage across all uploaded datasets
+          </p>
+        </div>
+      </section>
+
+      {/* Recently Uploaded Datasets */}
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            Recently Uploaded Datasets
+          </h3>
+          <Link
+            to="/datasets"
+            className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+          >
+            Manage
+          </Link>
+        </div>
+        {recentDatasets.length === 0 ? (
+          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+            No datasets uploaded yet. Use Upload Dataset to add your first CSV or XLSX file.
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y divide-slate-200 text-sm dark:divide-slate-800">
+            {recentDatasets.map((ds) => (
+              <li key={ds.id} className="flex items-center justify-between py-2.5">
+                <div>
+                  <Link
+                    to={`/datasets/${ds.id}`}
+                    className="font-medium text-slate-900 hover:text-indigo-600 dark:text-slate-100 dark:hover:text-indigo-400"
+                  >
+                    {ds.name}
+                  </Link>
+                  <p className="text-xs text-slate-500">
+                    {ds.file_format.toUpperCase()} &bull; {ds.row_count.toLocaleString()} rows &bull;{' '}
+                    {ds.column_count} cols
+                  </p>
+                </div>
+                <span className="text-xs text-slate-500">{formatBytes(ds.file_size_bytes)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       {/* System Health Panel */}
       <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -189,31 +301,6 @@ export function DashboardPage() {
             </dd>
           </div>
         </dl>
-      </section>
-
-      {/* Honest Empty States for Upcoming Modules */}
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
-          <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
-            <UploadCloud className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-            <h3 className="text-sm font-semibold">Datasets & Profiling (Phase 2–3)</h3>
-          </div>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            Dataset upload, immutable raw storage, and deterministic statistical profiling will be
-            enabled in Phases 2 and 3.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
-          <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
-            <Activity className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-            <h3 className="text-sm font-semibold">AI Workflows & ML Training (Phase 4–10)</h3>
-          </div>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            LangGraph multi-agent orchestration, human-approved data cleaning, leak-free ML
-            training, and SHAP reports are scheduled for upcoming phases.
-          </p>
-        </div>
       </section>
     </div>
   );

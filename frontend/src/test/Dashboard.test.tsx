@@ -4,13 +4,27 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { NAV_ITEMS } from '../components/Sidebar';
 
-function mockFetchSequence(
-  responses: Array<{ ok: boolean; status: number; json?: unknown } | Error>,
+function mockApiFetch(
+  healthSequence: Array<{ ok: boolean; status: number; json?: unknown } | Error>,
 ) {
-  let index = 0;
-  return vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
-    const next = responses[Math.min(index, responses.length - 1)];
-    index += 1;
+  let healthIdx = 0;
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const url = String(input);
+    if (url.includes('/api/v1/datasets')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          items: [],
+          total: 0,
+          total_storage_bytes: 0,
+          limit: 5,
+          offset: 0,
+        }),
+      } as Response;
+    }
+    const next = healthSequence[Math.min(healthIdx, healthSequence.length - 1)];
+    healthIdx += 1;
     if (next instanceof Error) {
       throw next;
     }
@@ -22,7 +36,7 @@ function mockFetchSequence(
   });
 }
 
-describe('DataPilot AI Phase 1 Dashboard', () => {
+describe('DataPilot AI Dashboard', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -40,7 +54,7 @@ describe('DataPilot AI Phase 1 Dashboard', () => {
   });
 
   it('displays connected backend and PostgreSQL status on healthy response', async () => {
-    mockFetchSequence([
+    mockApiFetch([
       {
         ok: true,
         status: 200,
@@ -68,7 +82,7 @@ describe('DataPilot AI Phase 1 Dashboard', () => {
   });
 
   it('displays degraded database unavailable state when backend reports DB down', async () => {
-    mockFetchSequence([
+    mockApiFetch([
       {
         ok: true,
         status: 200,
@@ -96,7 +110,7 @@ describe('DataPilot AI Phase 1 Dashboard', () => {
   });
 
   it('displays disconnected error state when backend is unreachable and supports refresh', async () => {
-    const fetchMock = mockFetchSequence([
+    mockApiFetch([
       new TypeError('Failed to fetch'),
       {
         ok: true,
@@ -127,6 +141,5 @@ describe('DataPilot AI Phase 1 Dashboard', () => {
     await waitFor(() => {
       expect(screen.getByText('Ready (200)')).toBeInTheDocument();
     });
-    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });
