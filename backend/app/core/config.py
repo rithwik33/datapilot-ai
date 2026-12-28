@@ -24,10 +24,10 @@ class Settings(BaseSettings):
         "postgresql+psycopg://datapilot_user:CHANGE_ME@127.0.0.1:5432/datapilot_ai"
     )
     TEST_DATABASE_URL: str | None = None
-    FRONTEND_URL: str = "http://127.0.0.1:5173"
+    FRONTEND_URL: str = "http://127.0.0.1:5174"
     LOG_LEVEL: str = "INFO"
     CORS_ORIGINS: list[str] = Field(
-        default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
+        default_factory=lambda: ["http://localhost:5174", "http://127.0.0.1:5174"]
     )
     DB_CONNECT_TIMEOUT_SECONDS: int = 3
 
