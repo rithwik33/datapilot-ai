@@ -1,6 +1,6 @@
 # DataPilot AI — Multi-Agent AI Data Scientist
 
-> **Current Status:** Phase 0B (Planning & Architecture Complete). Application code has **not** been implemented yet; all platform features below are **planned**.
+> **Current Status:** Phase 1 (Core Application Foundation) Complete & Verified — FastAPI backend (port `8001`), PostgreSQL 18 (`datapilot_ai` & `datapilot_ai_test`), Alembic baseline (`0001_initial_baseline`), health probes (`healthy`/`connected`/`200 OK`), and React + TypeScript + Tailwind workspace shell (port `5173`) are implemented and verified. Phases 2–13 remain **planned**.
 
 DataPilot AI is an open-source, multi-agent AI data science platform designed for **human-supervised, reproducible, and verifiable** tabular data analysis. Users upload CSV or Excel datasets, describe their analytical goal in plain English, and collaborate with specialized AI agents backed by deterministic Python and machine learning engines.
 
@@ -94,3 +94,62 @@ flowchart LR
 - [Testing Strategy](docs/TESTING_STRATEGY.md) — Unit, integration, leakage, and mock LLM tests
 - [Evaluation Plan](docs/EVALUATION_PLAN.md) — Deterministic vs. Single-Agent vs. Multi-Agent benchmarks
 - [Phase 0 Learning Notes](docs/learning/PHASE_00.md) — Beginner-friendly concepts and interview prep
+
+
+---
+
+## Local Development Setup (Windows PowerShell)
+
+### Prerequisites
+- Python 3.11+ (verified with Python 3.13.12)
+- Node.js 20+ & npm (verified with Node v24.4.1 / npm 11.4.2)
+- PostgreSQL 16+ (PostgreSQL 18 detected locally)
+- Git
+
+### 1. PostgreSQL Configuration
+Run the idempotent PowerShell setup script from the repository root (it prompts interactively for your `postgres` admin password and never prints or commits credentials):
+
+```powershell
+.\scripts\setup-database.ps1
+```
+
+This creates `datapilot_user` (with a local random password), `datapilot_ai` (development), and `datapilot_ai_test` (testing), and updates `backend\.env`.
+
+### 2. Backend Setup
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+Copy-Item .env.example .env
+# Or run .\scripts\setup-database.ps1 from the repo root to populate DATABASE_URL
+```
+
+Run migrations and start the backend on port `8001`:
+```powershell
+.\.venv\Scripts\alembic.exe upgrade head
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --host 127.0.0.1 --port 8001
+```
+
+### 3. Frontend Setup
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
+
+### 4. Testing & Linting Commands
+```powershell
+# Backend
+cd backend
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe -m ruff check app tests migrations
+
+# Frontend
+cd frontend
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
