@@ -58,11 +58,11 @@ This document defines the 14-phase roadmap (Phase 0 through Phase 13) for buildi
 - **Testing Requirements:** Pytest health endpoint & DB session tests; Vitest smoke test for App component.
 - **Git Branch Name:** `phase-01-core-foundation`
 - **Completion Checklist:**
-  - [ ] Backend skeleton and health endpoints implemented
-  - [ ] Alembic initial migration tested
-  - [ ] Frontend Vite + Tailwind shell connected
-  - [ ] `pytest` and `vitest` passing
-  - [ ] `docs/learning/PHASE_01.md` written
+  - [x] Backend skeleton and health endpoints implemented
+  - [x] Alembic initial migration (`0001_initial_baseline`) applied to PostgreSQL `datapilot_ai`
+  - [x] Frontend Vite + Tailwind shell connected
+  - [x] `pytest` (including live PostgreSQL test) and `vitest` suites passing
+  - [x] `docs/learning/PHASE_01.md` written
 
 ---
 

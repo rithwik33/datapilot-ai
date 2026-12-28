@@ -2,7 +2,7 @@
 
 > **Status:** Planned API Contract (Phase 0B). None of these endpoints are implemented yet; they will be built incrementally across Phases 1–10.
 
-Base URL (local dev): `http://localhost:8000/api/v1`
+Base URL (local dev): `http://127.0.0.1:8001/api/v1`
 
 ---
 
@@ -23,21 +23,37 @@ All `4xx` and `5xx` responses return a consistent JSON envelope:
 
 ---
 
-## 2. Health Checks (Planned — Phase 1)
+## 2. Health Checks (Implemented — Phase 1)
+
+### `GET /`
+- **Status Codes:** `200 OK`
+- **Response:**
+```json
+{"application": "DataPilot AI", "version": "0.1.0", "environment": "development", "docs_url": "/docs"}
+```
 
 ### `GET /api/v1/health`
 - **Status Codes:** `200 OK`
 - **Response:**
 ```json
-{"status": "ok", "version": "0.1.0"}
+{"application": "DataPilot AI", "version": "0.1.0", "status": "healthy", "database": "connected"}
+```
+*(Returns `"status": "degraded"` and `"database": "unavailable"` if PostgreSQL is unreachable.)*
+
+### `GET /api/v1/health/live`
+- **Status Codes:** `200 OK`
+- **Response:**
+```json
+{"status": "alive"}
 ```
 
-### `GET /api/v1/health/db`
+### `GET /api/v1/health/ready`
 - **Status Codes:** `200 OK`, `503 Service Unavailable`
 - **Response:**
 ```json
-{"status": "ok", "database": "connected"}
+{"status": "ready", "database": "connected"}
 ```
+*(Returns HTTP `503` with `{"status": "unavailable", "database": "unavailable"}` when PostgreSQL is unreachable.)*
 
 ---
 

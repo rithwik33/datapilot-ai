@@ -153,18 +153,16 @@ After each phase provide:
 
 ## 11. Final Output Format
 
-After every phase, report using this exact structure:
-
-- **A.** What was built
-- **B.** Why it was built
-- **C.** Concepts learned
-- **D.** Files created and modified
-- **E.** Architecture and execution flow
-- **F.** Important code explanation
-- **G.** Commands executed
-- **H.** Testing results
-- **I.** Known limitations
-- **J.** Interview preparation
-- **K.** Practice exercises
-- **L.** Git status
-- **M.** Readiness for the next phase
+- After each phase, keep detailed learning documentation, technical explanations, interview questions, and practice exercises inside `docs/learning/PHASE_<NN>.md`. Keep chat responses concise and implementation-focused.
+- Report using this concise structure:
+  1. Phase implementation summary
+  2. Files created and modified
+  3. Installed dependency versions
+  4. PostgreSQL and migration status
+  5. Backend test results
+  6. Frontend test results
+  7. Production build results
+  8. Running application URLs
+  9. Known issues and blockers
+  10. Git branch and status
+  11. Phase acceptance checklist
