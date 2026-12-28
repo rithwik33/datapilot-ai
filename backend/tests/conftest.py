@@ -16,9 +16,9 @@ def test_settings() -> Settings:
         APP_VERSION="0.1.0",
         DEBUG=True,
         DATABASE_URL="postgresql+psycopg://test:test@127.0.0.1:5432/datapilot_test",
-        FRONTEND_URL="http://localhost:5173",
+        FRONTEND_URL="http://127.0.0.1:5174",
         LOG_LEVEL="WARNING",
-        CORS_ORIGINS=["http://localhost:5173"],
+        CORS_ORIGINS=["http://localhost:5174", "http://127.0.0.1:5174"],
     )
 
 

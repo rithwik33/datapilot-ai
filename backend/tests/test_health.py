@@ -83,16 +83,17 @@ def test_readiness_endpoint_returns_503_when_db_unavailable(
     assert response.json() == {"status": "unavailable", "database": "unavailable"}
 
 
-def test_cors_allows_configured_frontend_origin(client: TestClient) -> None:
-    response = client.options(
-        "/api/v1/health",
-        headers={
-            "Origin": "http://localhost:5173",
-            "Access-Control-Request-Method": "GET",
-        },
-    )
-    assert response.status_code == 200
-    assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"
+def test_cors_allows_configured_frontend_origins(client: TestClient) -> None:
+    for origin in ("http://localhost:5174", "http://127.0.0.1:5174"):
+        response = client.options(
+            "/api/v1/health",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        assert response.status_code == 200
+        assert response.headers.get("access-control-allow-origin") == origin
 
 
 def test_cors_blocks_unconfigured_origin(client: TestClient) -> None:

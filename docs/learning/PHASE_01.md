@@ -1,6 +1,6 @@
 # Phase 01 — Core Application Foundation
 
-> **Status:** Complete & Verified (Phase 1 / 1B). Backend FastAPI (`127.0.0.1:8001`) + PostgreSQL 18 (`datapilot_ai` / `datapilot_ai_test`) + Alembic (`0001_initial_baseline`) + Health APIs and Frontend React + TypeScript + Vite + Tailwind CSS (`127.0.0.1:5173`).
+> **Status:** Complete & Verified (Phase 1 / 1D). Backend FastAPI (`127.0.0.1:8001`) + PostgreSQL 18 (`datapilot_ai` / `datapilot_ai_test`) + Alembic (`0001_initial_baseline`) + Health APIs and Frontend React + TypeScript + Vite + Tailwind CSS (`127.0.0.1:5174`).
 
 ---
 
@@ -34,7 +34,7 @@ REST APIs use standard HTTP methods (`GET`, `POST`, `DELETE`) and status codes:
 - **Tailwind CSS:** Utility-first CSS framework for clean, consistent spacing, dark mode (`dark:` classes), and responsive layouts.
 
 ### 1.8 CORS (Cross-Origin Resource Sharing)
-Browsers block a frontend at `http://127.0.0.1:5173` or `http://localhost:5173` from calling a backend at `http://127.0.0.1:8001` unless the backend explicitly allows those origins via `CORSMiddleware` (`CORS_ORIGINS`).
+Browsers block a frontend at `http://127.0.0.1:5174` or `http://localhost:5174` from calling a backend at `http://127.0.0.1:8001` unless the backend explicitly allows those origins via `CORSMiddleware` (`CORS_ORIGINS`).
 
 ### 1.9 Health Checks (Liveness vs. Readiness)
 - **Liveness (`/api/v1/health/live`):** Answers *"Is the Python process alive?"* Must NOT depend on the database.
@@ -82,7 +82,7 @@ npm run dev
    *Answer:* Liveness only checks if the app process is running; readiness checks if external dependencies like PostgreSQL are reachable (returning `503` if not).
 3. **Why use `pydantic-settings` instead of `os.getenv()` everywhere?**
    *Answer:* `pydantic-settings` centralizes config, parses types (`bool`, `list[str]`, `int`), loads `.env` files automatically, and validates values at startup.
-4. **What does CORS do, and why did we configure `http://localhost:5173`?**
+4. **What does CORS do, and why did we configure `http://localhost:5174` and `http://127.0.0.1:5174`?**
    *Answer:* Browsers enforce the Same-Origin Policy; `CORSMiddleware` tells the browser that our React dev server origin is authorized to read responses from FastAPI.
 5. **Why is `.env` in `.gitignore` while `.env.example` is committed?**
    *Answer:* `.env` holds real local passwords/keys and must never be pushed to Git; `.env.example` documents required variable names with safe placeholders.
@@ -117,4 +117,4 @@ npm run dev
 
 **Debugging Challenge:**
 - Suppose `npm run dev` loads the Dashboard, but the browser console shows: `Access to fetch at 'http://127.0.0.1:8000/api/v1/health' from origin 'http://localhost:5174' has been blocked by CORS policy`.
-- *Task:* Identify which file and environment variable need updating, and explain why `127.0.0.1:5173` vs. `localhost:5174` matters to browsers.
+- *Task:* Identify which file and environment variable need updating, and explain why `127.0.0.1:5174` vs. `localhost:5175` matters to browsers.
