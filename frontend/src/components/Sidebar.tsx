@@ -23,7 +23,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', path: '/', icon: LayoutDashboard, enabled: true },
-  { label: 'Datasets', path: '/datasets', icon: Database, enabled: false },
+  { label: 'Datasets', path: '/datasets', icon: Database, enabled: true },
   { label: 'AI Workspace', path: '/workspace', icon: Bot, enabled: false },
   { label: 'Data Quality', path: '/quality', icon: ShieldCheck, enabled: false },
   { label: 'Exploratory Analysis', path: '/eda', icon: BarChart3, enabled: false },

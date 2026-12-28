@@ -80,11 +80,11 @@ This document defines the 14-phase roadmap (Phase 0 through Phase 13) for buildi
 - **Testing Requirements:** Unit tests for file validation/parsing; API integration tests for upload, preview, and delete.
 - **Git Branch Name:** `phase-02-dataset-management`
 - **Completion Checklist:**
-  - [ ] `Dataset` and `DatasetVersion` models migrated
-  - [ ] Raw file preservation verified
-  - [ ] Upload, preview, list, delete endpoints tested
-  - [ ] Frontend upload & preview UI working
-  - [ ] `docs/learning/PHASE_02.md` written
+  - [x] `Dataset` and `DatasetVersion` models migrated (`0002_datasets_and_versions`)
+  - [x] Raw file preservation verified
+  - [x] Upload, preview, list, versions, and delete endpoints tested
+  - [x] Frontend upload & preview UI working
+  - [x] `docs/learning/PHASE_02.md` written
 
 ---
 
